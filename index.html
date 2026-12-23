@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Kübra Özdemir | Giriş</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M3 7h6l2 3h5l2-3h11v16H18l-2 3h-5l-2-3H3z' fill='%236A3DD1'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Gabarito:wght@700&display=swap">
+  <style>
+    * { box-sizing: border-box; margin: 0; }
+    body { min-height: 100vh; display: grid; place-items: center; padding: 7rem 1.25rem 2rem; background: #FBF9FF; color: #2B1646; font: 400 1.0625rem/1.55 Figtree, "Segoe UI", sans-serif; }
+    main { position: relative; width: min(460px, 100%); }
+    .robot { position: absolute; top: -101px; right: 36px; width: 150px; }
+    .kutu { position: relative; padding: 2.5rem; border-radius: 28px; background: #FFCB4D; }
+    h1 { font: 700 2.6rem/1.05 Gabarito, "Segoe UI", sans-serif; letter-spacing: -.015em; }
+    p { margin-block: .75rem 1.5rem; }
+    label { display: block; margin-bottom: .4rem; font-weight: 600; }
+    input { width: 100%; padding: .85rem 1rem; border: 2px solid #2B1646; border-radius: 12px; background: #fff; color: inherit; font: inherit; }
+    button { width: 100%; margin-top: 1rem; padding: .9rem; border: 0; border-radius: 12px; background: #2B1646; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+    button:hover { background: #5229AF; }
+    button:disabled { cursor: progress; background: #63527A; }
+    :focus-visible { outline: 3px solid #6A3DD1; outline-offset: 3px; }
+    #mesaj { min-height: 1.55em; margin: .85rem 0 0; font-weight: 600; }
+    .gozler { transform-origin: 85px 80px; transition: transform .2s; }
+    main:has(input:focus) .gozler { transform: scaleY(.12); } /* şifre yazılırken robot gözlerini kapatır */
+    @media (prefers-reduced-motion: reduce) { .gozler { transition: none; } }
+  </style>
+</head>
+<body>
+  <main>
+    <svg class="robot" viewBox="0 0 170 150" aria-hidden="true">
+      <path d="M85 34V14" stroke="#2B1646" stroke-width="6" stroke-linecap="round"/><circle cx="85" cy="12" r="9" fill="#FF6B57"/>
+      <rect x="6" y="66" width="18" height="36" rx="8" fill="#6A3DD1"/><rect x="146" y="66" width="18" height="36" rx="8" fill="#6A3DD1"/>
+      <rect x="18" y="32" width="134" height="124" rx="34" fill="#fff" stroke="#2B1646" stroke-width="6"/><rect x="35" y="52" width="100" height="56" rx="22" fill="#2B1646"/>
+      <g class="gozler"><circle cx="64" cy="80" r="13" fill="#7DF0CB"/><circle cx="106" cy="80" r="13" fill="#7DF0CB"/><circle cx="64" cy="82" r="6" fill="#2B1646"/><circle cx="106" cy="82" r="6" fill="#2B1646"/></g>
+    </svg>
+    <form class="kutu" id="form">
+      <h1>Kübra Özdemir</h1>
+      <p>Bu sayfa şifreyle açılıyor. Şifreniz yoksa bağlantıyı aldığınız kişiden isteyin.</p>
+      <label for="parola">Şifre</label>
+      <input id="parola" type="password" autocomplete="current-password" required>
+      <button id="gir">Giriş yap</button>
+      <p id="mesaj" role="alert"></p>
+    </form>
+  </main>
+  <script src="giris.js"></script>
+</body>
+</html>
