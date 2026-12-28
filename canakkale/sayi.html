@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Açılış sayısı</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #16202b; color: #f3ead6; font: 1.125rem/1.55 Georgia, "Times New Roman", serif; }
+  main { width: min(30rem, 100% - 3rem); }
+  h1 { margin: 0; font-size: 1.5rem; }
+  #sayi { margin: .25rem 0 .75rem; font-size: 6rem; font-weight: 700; line-height: 1.1; color: #d9a441; }
+  p { margin: 0 0 1.25rem; }
+  button { padding: .7rem 1.4rem; border: 0; border-radius: 6px; background: #d9a441; color: #16202b; font: inherit; font-weight: 700; cursor: pointer; }
+  button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>18 Mart: Çanakkale Geçilmez</h1>
+  <div id="sayi" role="status">…</div>
+  <p id="yazi">Bağlantı bu kadar kez açıldı. Aynı kişi yeniden açarsa tekrar sayılır.</p>
+  <p id="ben"></p>
+  <button id="yenile" type="button">Yenile</button>
+</main>
+<script>
+  const sayi = document.getElementById("sayi"), yazi = document.getElementById("yazi"), ilk = yazi.textContent;
+  try { localStorage.setItem("sayma", "1"); document.getElementById("ben").textContent = "Bu sayfayı açtığın tarayıcıdaki açılışların sayılmaz."; } catch {}
+  async function getir() {
+    sayi.textContent = "…"; yazi.textContent = ilk;
+    try {
+      const y = await fetch("https://abacus.jasoncameron.dev/get/s25e5bf038769b4cc/acilis", { cache: "no-store" });
+      if (!y.ok) throw 0;
+      sayi.textContent = (await y.json()).value.toLocaleString("tr-TR");
+    } catch { sayi.textContent = "?"; yazi.textContent = "Sayı alınamadı. Biraz sonra Yenile düğmesine basın."; }
+  }
+  document.getElementById("yenile").onclick = getir;
+  getir();
+</script>
+</body>
+</html>

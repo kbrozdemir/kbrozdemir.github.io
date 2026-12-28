@@ -31,6 +31,12 @@
     yazi.textContent = metin; cubuk.hidden = true; dugme.hidden = !etiket;
     if (etiket) { dugme.textContent = etiket; dugme.onclick = is; }
   };
+  // Yalnızca açılış sayısını bir artırır; bağlantının # kısmı gönderilmez. sayi.html açılmış tarayıcılar sayılmaz.
+  const say = () => {
+    const adres = "https://abacus.jasoncameron.dev/hit/s25e5bf038769b4cc/acilis";
+    try { if (!adres || localStorage.getItem("sayma")) return; } catch {}
+    fetch(adres, { cache: "no-store", keepalive: true, credentials: "omit" }).catch(() => {});
+  };
   async function ac() {
     dugme.hidden = true; cubuk.hidden = false; yazi.textContent = "Oyun yükleniyor.";
     let ham;
@@ -58,6 +64,7 @@
     } catch { return dur("Bağlantı hatalı görünüyor. Size gönderilen bağlantının tamamını kopyalayıp yeniden açın."); }
     document.open(); document.write(sayfa); document.close();
   }
+  if (location.hash.length === 44) say(); // eksik kopyalanan bağlantı sayılmaz
   if (matchMedia("(hover: none) and (pointer: coarse)").matches) dur("Bu oyun klavye ve fareyle oynanır. En iyisi bağlantıyı bilgisayarda açmak.", "Yine de aç", ac);
   else ac();
 })();
