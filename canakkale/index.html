@@ -7,18 +7,19 @@
 <meta name="referrer" content="no-referrer">
 <title>18 Mart: Çanakkale Geçilmez</title>
 <style>
-  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #16202b; color: #f3ead6; font: 1.125rem/1.55 Georgia, "Times New Roman", serif; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #05080a; color: #f3ead6; font: 1.125rem/1.55 Georgia, "Times New Roman", serif; }
   main { width: min(30rem, 100% - 3rem); }
   h1 { margin: 0 0 .75rem; font-size: clamp(1.7rem, 6vw, 2.4rem); line-height: 1.15; }
   p { margin: 0 0 1.25rem; }
   progress { width: 100%; height: .7rem; accent-color: #d9a441; }
   button { padding: .7rem 1.4rem; border: 0; border-radius: 6px; background: #d9a441; color: #16202b; font: inherit; font-weight: 700; cursor: pointer; }
   button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
-  [hidden] { display: none; }
+  [hidden] { display: none !important; }
 </style>
 </head>
 <body>
-<main>
+<div id="kapak"></div>
+<main id="ana" hidden>
   <h1>18 Mart: Çanakkale Geçilmez</h1>
   <p id="yazi" role="status">Oyun yükleniyor.</p>
   <progress id="cubuk" max="100" value="0" aria-label="Yükleme"></progress>
@@ -27,7 +28,10 @@
 <script>
 (() => {
   const yazi = document.getElementById("yazi"), cubuk = document.getElementById("cubuk"), dugme = document.getElementById("dugme");
+  const kapak = document.getElementById("kapak"), ana = document.getElementById("ana");
   const dur = (metin, etiket, is) => {
+    if (window.BOGAZ) window.BOGAZ.bitti = true;
+    kapak.replaceChildren(); ana.hidden = false; // sorun varsa açılış sayfasının yerine açıklama çıkar
     yazi.textContent = metin; cubuk.hidden = true; dugme.hidden = !etiket;
     if (etiket) { dugme.textContent = etiket; dugme.onclick = is; }
   };
@@ -38,12 +42,23 @@
     fetch(adres, { cache: "no-store", keepalive: true, credentials: "omit" }).catch(() => {});
   };
   async function ac() {
-    dugme.hidden = true; cubuk.hidden = false; yazi.textContent = "Oyun yükleniyor.";
-    let ham;
+    let ham, yuzde = 0;
     try { ham = Uint8Array.from(atob(location.hash.slice(1).replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0)); } catch { ham = []; }
     if (ham.length !== 32) return dur("Bağlantı eksik görünüyor. Size gönderilen bağlantının tamamını kopyalayıp yeniden açın.");
     if (!window.DecompressionStream || !window.crypto?.subtle) return dur("Bu tarayıcı oyunu açamıyor. Bağlantıyı güncel Chrome veya Edge ile açın.");
-    let veri;
+    let k, veri;
+    try { k = await crypto.subtle.importKey("raw", ham, "AES-GCM", false, ["decrypt"]); } catch { return dur("Bu tarayıcı oyunu açamıyor. Bağlantıyı güncel Chrome veya Edge ile açın."); }
+    const coz = async (b) => new Response(new Blob([await crypto.subtle.decrypt({ name: "AES-GCM", iv: b.subarray(0, 12) }, k, b.subarray(12))]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+    // Oyunun açılış sayfası önden gösterilir, oyun arkada iner. Düğmeye erken basılırsa oyun hazır olunca kendiliğinden girilir.
+    const bogaz = window.BOGAZ = { gir: false, bitti: false };
+    const durum = () => { const n = document.getElementById("acilisSes"); if (n && bogaz.gir) n.textContent = "Boğaz'a giriliyor… %" + yuzde; };
+    const onsoz = fetch("kapak.bin", { cache: "no-cache" }).then((y) => (y.ok ? y.arrayBuffer() : Promise.reject())).then((b) => coz(new Uint8Array(b))).then((h) => {
+      if (bogaz.bitti) return;
+      ana.hidden = true; kapak.innerHTML = h;
+      const gir = () => { bogaz.gir = true; durum(); };
+      document.getElementById("acilis").onclick = gir;
+      onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); gir(); } };
+    }).catch(() => { if (bogaz.bitti) return; ana.hidden = false; dugme.hidden = true; cubuk.hidden = false; yazi.textContent = "Oyun yükleniyor."; });
     try {
       const y = await fetch("icerik.bin");
       if (!y.ok) throw 0;
@@ -52,16 +67,13 @@
         const { done, value } = await okur.read();
         if (done) break;
         parca.push(value); n += value.length;
-        if (toplam) cubuk.value = Math.min(100, n / toplam * 100); else cubuk.removeAttribute("value");
+        if (toplam) { yuzde = Math.min(99, Math.floor(n / toplam * 100)); cubuk.value = yuzde; durum(); } else cubuk.removeAttribute("value");
       }
       veri = new Uint8Array(await new Blob(parca).arrayBuffer());
     } catch { return dur("Oyun yüklenemedi. İnternet bağlantınızı kontrol edip yeniden deneyin.", "Yeniden dene", ac); }
     let sayfa;
-    try {
-      const k = await crypto.subtle.importKey("raw", ham, "AES-GCM", false, ["decrypt"]);
-      const acik = await crypto.subtle.decrypt({ name: "AES-GCM", iv: veri.subarray(0, 12) }, k, veri.subarray(12));
-      sayfa = await new Response(new Blob([acik]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
-    } catch { return dur("Bağlantı hatalı görünüyor. Size gönderilen bağlantının tamamını kopyalayıp yeniden açın."); }
+    try { sayfa = await coz(veri); } catch { return dur("Bağlantı hatalı görünüyor. Size gönderilen bağlantının tamamını kopyalayıp yeniden açın."); }
+    await onsoz; onkeydown = null;
     document.open(); document.write(sayfa); document.close();
   }
   if (location.hash.length === 44) say(); // eksik kopyalanan bağlantı sayılmaz
